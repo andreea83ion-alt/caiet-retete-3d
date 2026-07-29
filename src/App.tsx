@@ -7,7 +7,7 @@ import {
   useGLTF,
   useScroll,
 } from '@react-three/drei'
-import { useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { MathUtils } from 'three'
 import type { Group } from 'three'
 import './App.css'
@@ -262,11 +262,42 @@ function PageContent() {
     </Scroll>
   )
 }
+function ResponsiveOrbitControls() {
+  const [isTouchDevice, setIsTouchDevice] = useState(false)
 
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(pointer: coarse)')
+
+    const updateDeviceType = () => {
+      setIsTouchDevice(mediaQuery.matches)
+    }
+
+    updateDeviceType()
+
+    mediaQuery.addEventListener('change', updateDeviceType)
+
+    return () => {
+      mediaQuery.removeEventListener('change', updateDeviceType)
+    }
+  }, [])
+
+  if (isTouchDevice) return null
+
+  return (
+    <OrbitControls
+      makeDefault
+      enablePan={false}
+      enableZoom={false}
+      rotateSpeed={0.6}
+    />
+  )
+}
 function App() {
   return (
     <main className="scene">
-      <Canvas camera={{ position: [0, 0, 7], fov: 42 }}>
+      <Canvas 
+      camera={{ position: [0, 0, 7], fov: 42 }}
+      style={{ touchAction: 'pan-y' }} >
         <ambientLight intensity={1.6} />
 
         <directionalLight
@@ -298,12 +329,7 @@ function App() {
 
           <FloatingFoods />
 
-          <OrbitControls
-            makeDefault
-            enablePan={false}
-            enableZoom={false}
-            rotateSpeed={0.6}
-          />
+          <ResponsiveOrbitControls />
 
           <PageContent />
         </ScrollControls>
